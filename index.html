@@ -1,0 +1,1501 @@
+
+
+Chuyển đến nội dung
+Sử dụng Gmail bằng trình đọc màn hình
+Phiên bản trình duyệt này không còn được hỗ trợ nữa. Vui lòng nâng cấp lên một trình duyệt được hỗ trợ.
+Bật thông báo trên màn hình cho Gmail.
+   OK  Không, cảm ơn
+1 trong tổng số 36
+(không có chủ đề)
+Hộp thư đến
+
+Long Nguyễn Văn Phi
+Tệp đính kèm
+10:34 (3 phút trước)
+đến tôi
+
+ Một tệp đính kèm
+  •  Do Gmail quét
+ai_studio_code (1).html
+100%
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyPulse AI — Interactive Study Assistant</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              300: '#a5b4fc',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* 3D Flashcard Flip */
+    .flashcard-scene {
+      perspective: 1200px;
+    }
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flashcard-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flashcard-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Subtle shake animation for validation */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-5px); }
+      40%, 80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: shake 0.35s ease-in-out;
+    }
+
+    /* Fade-in transition */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-violet-600 flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h3l2.5-6 4 12 3-8 2 4H21" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <span class="font-bold text-lg tracking-tight text-slate-900 dark:text-white">StudyPulse</span>
+          <span class="ml-1 text-xs font-semibold px-1.5 py-0.5 rounded-md bg-brand-100 text-brand-700 dark:bg-brand-900/50 dark:text-brand-300">AI</span>
+        </div>
+      </div>
+
+      <!-- Nav Actions -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Reset / New Topic Button -->
+        <button
+          id="navResetBtn"
+          type="button"
+          class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer"
+          title="Start a new topic or clear workspace"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span class="hidden sm:inline">Reset / New Topic</span>
+          <span class="sm:hidden">New</span>
+        </button>
+
+        <!-- Gemini API Key Settings Button -->
+        <button
+          id="openSettingsBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer"
+          title="Configure Gemini API Key & Model"
+        >
+          <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span class="hidden sm:inline">API Settings</span>
+          <span class="sm:hidden">API</span>
+        </button>
+
+        <!-- Dark/Light Toggle -->
+        <button
+          id="themeToggleBtn"
+          type="button"
+          aria-label="Toggle Dark Mode"
+          class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer"
+        >
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z" />
+          </svg>
+          <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+    <!-- Global Error Banner -->
+    <div id="errorBanner" class="hidden mb-6 rounded-xl border border-rose-200 dark:border-rose-900/70 bg-rose-50 dark:bg-rose-950/50 p-4 text-rose-800 dark:text-rose-200 animate-fade-in">
+      <div class="flex items-start gap-3">
+        <svg class="w-5 h-5 text-rose-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+        </svg>
+        <div class="flex-1 text-sm">
+          <p id="errorTitle" class="font-semibold">Something went wrong</p>
+          <p id="errorMessage" class="mt-0.5 text-rose-700 dark:text-rose-300"></p>
+        </div>
+        <button id="dismissErrorBtn" type="button" class="text-rose-500 hover:text-rose-700 dark:hover:text-rose-300 p-1 cursor-pointer" aria-label="Dismiss error">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- VIEW 1: INPUT WORKSPACE -->
+    <section id="inputView" class="animate-fade-in">
+      <div class="text-center max-w-2xl mx-auto mb-8">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 dark:bg-brand-950/80 dark:text-brand-300 border border-brand-200/70 dark:border-brand-800/70 mb-3">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          Powered by Gemini AI
+        </span>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          Turn raw notes into active mastery.
+        </h1>
+        <p class="mt-2.5 text-slate-600 dark:text-slate-400 text-sm sm:text-base">
+          Paste lecture notes or enter any topic to instantly generate key takeaways, 3D flip-card flashcards, and an interactive quiz.
+        </p>
+      </div>
+
+      <!-- Input Card -->
+      <div id="inputCard" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-7">
+        <!-- Input Mode Switch + Load Sample Button -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60" role="tablist">
+            <button
+              id="modeNotesBtn"
+              type="button"
+              class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm"
+            >
+              Paste Lecture Notes
+            </button>
+            <button
+              id="modeTopicBtn"
+              type="button"
+              class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+            >
+              Enter Topic Name
+            </button>
+          </div>
+
+          <button
+            id="loadSampleBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/60 hover:bg-brand-100 dark:hover:bg-brand-900/60 border border-brand-200/60 dark:border-brand-800/60 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Load Sample Notes
+          </button>
+        </div>
+
+        <!-- Notes Input Panel -->
+        <div id="notesPanel">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="notesTextarea" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Lecture Notes / Source Text
+            </label>
+            <span id="notesCharCount" class="text-xs text-slate-400 dark:text-slate-500">0 words</span>
+          </div>
+          <textarea
+            id="notesTextarea"
+            rows="7"
+            placeholder="Paste your lecture notes, textbook excerpt, or study material here..."
+            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/60 px-4 py-3 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition resize-y"
+          ></textarea>
+        </div>
+
+        <!-- Topic Input Panel -->
+        <div id="topicPanel" class="hidden">
+          <label for="topicInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+            Topic Name
+          </label>
+          <input
+            id="topicInput"
+            type="text"
+            placeholder="e.g., Neuroplasticity, CRISPR-Cas9, Keynesian Economics, TCP/IP..."
+            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/60 px-4 py-3 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition"
+          />
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <span class="text-xs text-slate-500 dark:text-slate-400">Try:</span>
+            <button type="button" class="topic-chip px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">Cellular Respiration</button>
+            <button type="button" class="topic-chip px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">Quantum Entanglement</button>
+            <button type="button" class="topic-chip px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">The French Revolution</button>
+          </div>
+        </div>
+
+        <!-- Options Row: Difficulty & Question Count -->
+        <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <!-- Difficulty Selector -->
+          <div>
+            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+              Difficulty Level
+            </span>
+            <div class="grid grid-cols-3 gap-2" id="difficultyGroup">
+              <button type="button" data-difficulty="Beginner" class="diff-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
+                Beginner
+              </button>
+              <button type="button" data-difficulty="Intermediate" class="diff-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer border-brand-500 bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300">
+                Intermediate
+              </button>
+              <button type="button" data-difficulty="Advanced" class="diff-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
+                Advanced
+              </button>
+            </div>
+          </div>
+
+          <!-- Question Count Selector -->
+          <div>
+            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+              Quiz Question Count
+            </span>
+            <div class="grid grid-cols-2 gap-2" id="countGroup">
+              <button type="button" data-count="5" class="count-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer border-brand-500 bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300">
+                5 Questions
+              </button>
+              <button type="button" data-count="10" class="count-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
+                10 Questions
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Generate CTA -->
+        <div class="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Generates 3–5 key takeaways, 6 flashcards, and an interactive quiz.
+          </p>
+          <button
+            id="generateBtn"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-brand-600 to-violet-600 hover:from-brand-500 hover:to-violet-500 shadow-sm hover:shadow transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            Generate Study Kit
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: LOADING SKELETON -->
+    <section id="loadingView" class="hidden animate-fade-in">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-6 h-6 border-2 border-brand-500 border-t-transparent rounded-full animate-spin"></div>
+          <div>
+            <h2 class="text-base font-semibold text-slate-900 dark:text-white">Synthesizing your StudyPulse kit...</h2>
+            <p id="loadingSubtext" class="text-xs text-slate-500 dark:text-slate-400">Crafting takeaways, flashcards, and quiz questions with Gemini AI</p>
+          </div>
+        </div>
+
+        <div class="flex gap-2 mb-6">
+          <div class="h-9 w-28 rounded-lg bg-slate-200 dark:bg-slate-800 animate-pulse"></div>
+          <div class="h-9 w-32 rounded-lg bg-slate-100 dark:bg-slate-800/60 animate-pulse"></div>
+          <div class="h-9 w-24 rounded-lg bg-slate-100 dark:bg-slate-800/60 animate-pulse"></div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="h-6 w-2/3 rounded-lg bg-slate-200 dark:bg-slate-800 animate-pulse"></div>
+          <div class="h-4 w-full rounded-lg bg-slate-100 dark:bg-slate-800/70 animate-pulse"></div>
+          <div class="h-4 w-5/6 rounded-lg bg-slate-100 dark:bg-slate-800/70 animate-pulse"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+          <div class="h-28 rounded-xl bg-slate-100 dark:bg-slate-800/70 animate-pulse"></div>
+          <div class="h-28 rounded-xl bg-slate-100 dark:bg-slate-800/70 animate-pulse"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: STUDY DASHBOARD (TABBED OUTPUTS) -->
+    <section id="dashboardView" class="hidden animate-fade-in">
+      <!-- Study Session Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span id="dashDifficultyBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-100 text-brand-700 dark:bg-brand-900/50 dark:text-brand-300">
+              Intermediate
+            </span>
+            <span id="dashSourceBadge" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-200/70 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              From Notes
+            </span>
+          </div>
+          <h1 id="dashTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            Study Topic
+          </h1>
+        </div>
+      </div>
+
+      <!-- Tab Bar -->
+      <div class="flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-200/60 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 mb-6 overflow-x-auto" role="tablist">
+        <button
+          id="tabSummaryBtn"
+          type="button"
+          data-tab="summary"
+          class="dash-tab flex-1 min-w-[110px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm"
+        >
+          <svg class="w-4 h-4 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          Summary
+        </button>
+
+        <button
+          id="tabFlashcardsBtn"
+          type="button"
+          data-tab="flashcards"
+          class="dash-tab flex-1 min-w-[125px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+        >
+          <svg class="w-4 h-4 text-violet-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+          </svg>
+          Flashcards
+          <span class="px-1.5 py-0.5 text-xs rounded-md bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">6</span>
+        </button>
+
+        <button
+          id="tabQuizBtn"
+          type="button"
+          data-tab="quiz"
+          class="dash-tab flex-1 min-w-[110px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+        >
+          <svg class="w-4 h-4 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Quiz
+          <span id="quizCountBadge" class="px-1.5 py-0.5 text-xs rounded-md bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">5</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: SUMMARY -->
+      <div id="panelSummary" class="tab-panel animate-fade-in">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-8">
+          <div class="flex items-start justify-between gap-4 mb-5">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Core Overview &amp; Key Takeaways</h2>
+              <p id="summaryOverview" class="mt-1.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+            </div>
+            <button
+              id="copySummaryBtn"
+              type="button"
+              class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span id="copySummaryText">Copy</span>
+            </button>
+          </div>
+
+          <ul id="takeawaysList" class="space-y-3"></ul>
+
+          <div class="mt-8 pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs text-slate-500 dark:text-slate-400">Ready to test your recall?</span>
+            <div class="flex items-center gap-2.5">
+              <button type="button" data-jump="flashcards" class="jump-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition cursor-pointer">
+                Study Flashcards &rarr;
+              </button>
+              <button type="button" data-jump="quiz" class="jump-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-brand-600 hover:bg-brand-500 text-white transition cursor-pointer">
+                Take Quiz &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: FLASHCARDS -->
+      <div id="panelFlashcards" class="tab-panel hidden animate-fade-in">
+        <div class="max-w-2xl mx-auto">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <span id="flashcardCounter" class="text-sm font-semibold text-slate-700 dark:text-slate-300">Card 1 of 6</span>
+              <div id="flashcardDots" class="hidden sm:flex items-center gap-1.5 ml-2"></div>
+            </div>
+            <button
+              id="shuffleCardsBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Shuffle
+            </button>
+          </div>
+
+          <div
+            id="flashcardContainer"
+            tabindex="0"
+            role="button"
+            aria-label="Flashcard. Click or press Space to flip."
+            class="flashcard-scene w-full h-72 sm:h-80 cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-brand-500/40 rounded-2xl"
+          >
+            <div id="flashcardInner" class="flashcard-inner">
+              <!-- Front Face -->
+              <div class="flashcard-face rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm p-6 sm:p-8 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-brand-50 text-brand-700 dark:bg-brand-950/70 dark:text-brand-300">
+                    Term
+                  </span>
+                  <span class="text-xs text-slate-400 dark:text-slate-500">Click to flip</span>
+                </div>
+                <div class="my-auto text-center px-2">
+                  <h3 id="flashcardTerm" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-snug"></h3>
+                </div>
+                <div class="text-center text-xs text-slate-400 dark:text-slate-500">
+                  Press <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[11px]">Space</kbd> to reveal definition
+                </div>
+              </div>
+
+              <!-- Back Face -->
+              <div class="flashcard-face flashcard-back rounded-2xl border-2 border-brand-500/40 dark:border-brand-500/50 bg-gradient-to-br from-brand-50/70 via-white to-violet-50/60 dark:from-slate-900 dark:via-slate-900 dark:to-brand-950/30 shadow-sm p-6 sm:p-8 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-300">
+                    Definition
+                  </span>
+                  <span class="text-xs text-slate-400 dark:text-slate-500">Click to flip back</span>
+                </div>
+                <div class="my-auto text-center px-2 overflow-y-auto max-h-44">
+                  <p id="flashcardDef" class="text-base sm:text-lg font-medium text-slate-800 dark:text-slate-100 leading-relaxed"></p>
+                </div>
+                <div class="text-center text-xs text-slate-400 dark:text-slate-500">
+                  Use <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[11px]">&larr;</kbd> <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[11px]">&rarr;</kbd> to navigate
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 flex items-center justify-between gap-3">
+            <button
+              id="prevCardBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+              Previous
+            </button>
+
+            <button
+              id="flipCardBtn"
+              type="button"
+              class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 transition cursor-pointer"
+            >
+              Flip Card
+            </button>
+
+            <button
+              id="nextCardBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+            >
+              Next
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: INTERACTIVE QUIZ -->
+      <div id="panelQuiz" class="tab-panel hidden animate-fade-in">
+        <div class="max-w-2xl mx-auto">
+          <div id="quizActiveCard" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-8">
+            <div class="flex items-center justify-between gap-4 mb-3">
+              <span id="quizProgressLabel" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Question 1 of 5
+              </span>
+              <span id="quizScoreBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">
+                Score: 0 / 0
+              </span>
+            </div>
+
+            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mb-6">
+              <div id="quizProgressBar" class="h-full bg-brand-600 transition-all duration-300" style="width: 20%"></div>
+            </div>
+
+            <h3 id="quizQuestionText" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug mb-5"></h3>
+
+            <div id="quizOptions" class="space-y-3"></div>
+
+            <div id="quizFeedback" class="hidden mt-5 rounded-xl p-4 border text-sm animate-fade-in">
+              <p id="quizFeedbackStatus" class="font-bold mb-1"></p>
+              <p id="quizFeedbackExplanation" class="leading-relaxed"></p>
+            </div>
+
+            <div class="mt-6 flex justify-end">
+              <button
+                id="quizNextBtn"
+                type="button"
+                class="hidden items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-500 text-white transition cursor-pointer"
+              >
+                <span id="quizNextBtnLabel">Next Question</span>
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="quizSummaryCard" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-8 animate-fade-in">
+            <div class="text-center pb-6 border-b border-slate-100 dark:border-slate-800">
+              <div id="quizResultCircle" class="w-24 h-24 mx-auto rounded-full flex flex-col items-center justify-center border-4 border-brand-500 bg-brand-50 dark:bg-brand-950/50 mb-4">
+                <span id="quizPercentText" class="text-2xl font-extrabold text-brand-700 dark:text-brand-300">0%</span>
+              </div>
+              <h3 id="quizSummaryHeadline" class="text-2xl font-extrabold text-slate-900 dark:text-white">Quiz Complete!</h3>
+              <p id="quizSummarySubtext" class="mt-1 text-sm text-slate-600 dark:text-slate-400"></p>
+
+              <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  id="retryQuizBtn"
+                  type="button"
+                  class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-500 text-white transition cursor-pointer"
+                >
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                  Retry Quiz
+                </button>
+                <button
+                  type="button"
+                  data-jump="flashcards"
+                  class="jump-btn px-5 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                >
+                  Review Flashcards
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-6">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+                Question Breakdown
+              </h4>
+              <div id="quizReviewList" class="space-y-3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- API Settings Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-6 animate-fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Gemini API Settings</h3>
+        <button id="closeSettingsBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Startup Onboarding Banner (shown automatically on launch if no API key exists) -->
+      <div id="startupNotice" class="hidden mb-4 rounded-xl border border-brand-200 dark:border-brand-800/70 bg-brand-50 dark:bg-brand-950/50 p-3 text-xs text-brand-800 dark:text-brand-200 leading-relaxed">
+        <strong>Welcome to StudyPulse AI!</strong> No Gemini API key was found. Enter your key below to start generating study kits, or click <strong>Use Later</strong> to explore the workspace first.
+      </div>
+
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-4 leading-relaxed">
+        Your API key is stored locally in your browser's <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">localStorage</code> and sent directly to Google's Gemini API.
+        Get a free key in <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-brand-600 dark:text-brand-400 underline font-medium">Google AI Studio</a>.
+      </p>
+
+      <div class="space-y-4">
+        <div>
+          <label for="apiKeyInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+            Gemini API Key
+          </label>
+          <input
+            id="apiKeyInput"
+            type="password"
+            placeholder="AIza..."
+            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500"
+          />
+        </div>
+
+        <div>
+          <label for="modelSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+            Gemini Model
+          </label>
+          <select
+            id="modelSelect"
+            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500"
+          >
+            <option value="gemini-3.8-flash">gemini-3.8-flash (Recommended)</option>
+            <option value="gemini-4-hydrogen">gemini-4-hydrogen (Fast Gemini 4)</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Lightweight)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-6 flex items-center justify-between gap-3">
+        <button id="clearKeyBtn" type="button" class="text-xs font-medium text-rose-600 dark:text-rose-400 hover:underline cursor-pointer">
+          Clear saved key
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="cancelSettingsBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+            Cancel
+          </button>
+          <button id="saveSettingsBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-500 text-white cursor-pointer">
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    (() => {
+      // ---------- Constants & Sample Data ----------
+      const STORAGE_KEYS = {
+        THEME: 'studypulse_theme',
+        API_KEY: 'studypulse_gemini_api_key',
+        MODEL: 'studypulse_gemini_model',
+      };
+
+      const SAMPLE_NOTES = `Neuroplasticity, also known as brain plasticity, is the nervous system's ability to reorganize its structure, functions, and connections in response to intrinsic or extrinsic stimuli. Once thought to occur only during critical developmental windows in childhood, research now demonstrates that the adult brain retains remarkable adaptive capacity throughout life.
+
+Key mechanisms include synaptic plasticity—specifically Long-Term Potentiation (LTP), where repeated stimulation strengthens synaptic transmission—and Long-Term Depression (LTD), which weakens less-used connections. Hebbian theory summarizes this as "neurons that fire together, wire together."
+
+Structural neuroplasticity involves physical changes such as synaptogenesis (formation of new synapses), synaptic pruning (elimination of redundant or weak pathways to boost neural efficiency), and adult neurogenesis, which primarily occurs in the hippocampus's dentate gyrus and supports memory formation and spatial learning.
+
+Behavioral factors strongly influence plasticity: aerobic exercise increases Brain-Derived Neurotrophic Factor (BDNF), sleep consolidates newly formed synaptic weights, and deliberate spaced practice drives myelin remodeling (oligodendrocytes wrapping axons) to speed up signal conduction.`;
+
+      // ---------- Application State ----------
+      const state = {
+        inputMode: 'notes',
+        difficulty: 'Intermediate',
+        questionCount: 5,
+        apiKey: localStorage.getItem(STORAGE_KEYS.API_KEY) || '',
+        model: localStorage.getItem(STORAGE_KEYS.MODEL) || 'gemini-3.8-flash',
+        studyKit: null,
+        activeTab: 'summary',
+
+        cards: [],
+        cardIndex: 0,
+        isFlipped: false,
+
+        quizIndex: 0,
+        quizScore: 0,
+        quizAnsweredCount: 0,
+        quizSelections: [],
+      };
+
+      // ---------- DOM References ----------
+      const el = {
+        html: document.documentElement,
+        themeToggleBtn: document.getElementById('themeToggleBtn'),
+        navResetBtn: document.getElementById('navResetBtn'),
+        openSettingsBtn: document.getElementById('openSettingsBtn'),
+        apiStatusDot: document.getElementById('apiStatusDot'),
+
+        errorBanner: document.getElementById('errorBanner'),
+        errorTitle: document.getElementById('errorTitle'),
+        errorMessage: document.getElementById('errorMessage'),
+        dismissErrorBtn: document.getElementById('dismissErrorBtn'),
+
+        inputView: document.getElementById('inputView'),
+        loadingView: document.getElementById('loadingView'),
+        loadingSubtext: document.getElementById('loadingSubtext'),
+        dashboardView: document.getElementById('dashboardView'),
+
+        inputCard: document.getElementById('inputCard'),
+        modeNotesBtn: document.getElementById('modeNotesBtn'),
+        modeTopicBtn: document.getElementById('modeTopicBtn'),
+        loadSampleBtn: document.getElementById('loadSampleBtn'),
+        notesPanel: document.getElementById('notesPanel'),
+        topicPanel: document.getElementById('topicPanel'),
+        notesTextarea: document.getElementById('notesTextarea'),
+        notesCharCount: document.getElementById('notesCharCount'),
+        topicInput: document.getElementById('topicInput'),
+        generateBtn: document.getElementById('generateBtn'),
+
+        dashTitle: document.getElementById('dashTitle'),
+        dashDifficultyBadge: document.getElementById('dashDifficultyBadge'),
+        dashSourceBadge: document.getElementById('dashSourceBadge'),
+        quizCountBadge: document.getElementById('quizCountBadge'),
+
+        summaryOverview: document.getElementById('summaryOverview'),
+        takeawaysList: document.getElementById('takeawaysList'),
+        copySummaryBtn: document.getElementById('copySummaryBtn'),
+        copySummaryText: document.getElementById('copySummaryText'),
+
+        flashcardContainer: document.getElementById('flashcardContainer'),
+        flashcardInner: document.getElementById('flashcardInner'),
+        flashcardTerm: document.getElementById('flashcardTerm'),
+        flashcardDef: document.getElementById('flashcardDef'),
+        flashcardCounter: document.getElementById('flashcardCounter'),
+        flashcardDots: document.getElementById('flashcardDots'),
+        prevCardBtn: document.getElementById('prevCardBtn'),
+        nextCardBtn: document.getElementById('nextCardBtn'),
+        flipCardBtn: document.getElementById('flipCardBtn'),
+        shuffleCardsBtn: document.getElementById('shuffleCardsBtn'),
+
+        quizActiveCard: document.getElementById('quizActiveCard'),
+        quizSummaryCard: document.getElementById('quizSummaryCard'),
+        quizProgressLabel: document.getElementById('quizProgressLabel'),
+        quizScoreBadge: document.getElementById('quizScoreBadge'),
+        quizProgressBar: document.getElementById('quizProgressBar'),
+        quizQuestionText: document.getElementById('quizQuestionText'),
+        quizOptions: document.getElementById('quizOptions'),
+        quizFeedback: document.getElementById('quizFeedback'),
+        quizFeedbackStatus: document.getElementById('quizFeedbackStatus'),
+        quizFeedbackExplanation: document.getElementById('quizFeedbackExplanation'),
+        quizNextBtn: document.getElementById('quizNextBtn'),
+        quizNextBtnLabel: document.getElementById('quizNextBtnLabel'),
+        quizPercentText: document.getElementById('quizPercentText'),
+        quizResultCircle: document.getElementById('quizResultCircle'),
+        quizSummaryHeadline: document.getElementById('quizSummaryHeadline'),
+        quizSummarySubtext: document.getElementById('quizSummarySubtext'),
+        quizReviewList: document.getElementById('quizReviewList'),
+        retryQuizBtn: document.getElementById('retryQuizBtn'),
+
+        settingsModal: document.getElementById('settingsModal'),
+        startupNotice: document.getElementById('startupNotice'),
+        closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+        cancelSettingsBtn: document.getElementById('cancelSettingsBtn'),
+        saveSettingsBtn: document.getElementById('saveSettingsBtn'),
+        clearKeyBtn: document.getElementById('clearKeyBtn'),
+        apiKeyInput: document.getElementById('apiKeyInput'),
+        modelSelect: document.getElementById('modelSelect'),
+      };
+
+      // ---------- Helpers ----------
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str == null ? '' : String(str);
+        return div.innerHTML;
+      }
+
+      function showError(title, message) {
+        el.errorTitle.textContent = title;
+        el.errorMessage.textContent = message;
+        el.errorBanner.classList.remove('hidden');
+      }
+
+      function hideError() {
+        el.errorBanner.classList.add('hidden');
+      }
+
+      function setView(viewName) {
+        el.inputView.classList.add('hidden');
+        el.loadingView.classList.add('hidden');
+        el.dashboardView.classList.add('hidden');
+
+        if (viewName === 'input') {
+          el.inputView.classList.remove('hidden');
+          el.navResetBtn.classList.add('hidden');
+          el.navResetBtn.classList.remove('inline-flex');
+        } else if (viewName === 'loading') {
+          el.loadingView.classList.remove('hidden');
+          el.navResetBtn.classList.add('hidden');
+          el.navResetBtn.classList.remove('inline-flex');
+        } else if (viewName === 'dashboard') {
+          el.dashboardView.classList.remove('hidden');
+          el.navResetBtn.classList.remove('hidden');
+          el.navResetBtn.classList.add('inline-flex');
+        }
+      }
+
+      function updateApiStatusDot() {
+        if (state.apiKey.trim()) {
+          el.apiStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        } else {
+          el.apiStatusDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        }
+      }
+
+      // ---------- Theme Management ----------
+      function initTheme() {
+        const saved = localStorage.getItem(STORAGE_KEYS.THEME);
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = saved ? saved === 'dark' : prefersDark;
+        el.html.classList.toggle('dark', isDark);
+      }
+
+      el.themeToggleBtn.addEventListener('click', () => {
+        const isDark = el.html.classList.toggle('dark');
+        localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+      });
+
+      // ---------- Input Workspace Logic ----------
+      function setInputMode(mode) {
+        state.inputMode = mode;
+        const activeClasses = ['bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm'];
+        const inactiveClasses = ['text-slate-600', 'dark:text-slate-400', 'hover:text-slate-900', 'dark:hover:text-white'];
+
+        if (mode === 'notes') {
+          el.notesPanel.classList.remove('hidden');
+          el.topicPanel.classList.add('hidden');
+          el.modeNotesBtn.classList.add(...activeClasses);
+          el.modeNotesBtn.classList.remove(...inactiveClasses);
+          el.modeTopicBtn.classList.remove(...activeClasses);
+          el.modeTopicBtn.classList.add(...inactiveClasses);
+        } else {
+          el.topicPanel.classList.remove('hidden');
+          el.notesPanel.classList.add('hidden');
+          el.modeTopicBtn.classList.add(...activeClasses);
+          el.modeTopicBtn.classList.remove(...inactiveClasses);
+          el.modeNotesBtn.classList.remove(...activeClasses);
+          el.modeNotesBtn.classList.add(...inactiveClasses);
+        }
+      }
+
+      function updateWordCount() {
+        const text = el.notesTextarea.value.trim();
+        const words = text ? text.split(/\s+/).length : 0;
+        el.notesCharCount.textContent = `${words} word${words === 1 ? '' : 's'}`;
+      }
+
+      el.modeNotesBtn.addEventListener('click', () => setInputMode('notes'));
+      el.modeTopicBtn.addEventListener('click', () => setInputMode('topic'));
+      el.notesTextarea.addEventListener('input', updateWordCount);
+
+      el.loadSampleBtn.addEventListener('click', () => {
+        setInputMode('notes');
+        el.notesTextarea.value = SAMPLE_NOTES;
+        updateWordCount();
+        hideError();
+        el.notesTextarea.focus();
+      });
+
+      document.querySelectorAll('.topic-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          el.topicInput.value = chip.textContent.trim();
+          hideError();
+        });
+      });
+
+      document.querySelectorAll('.diff-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.difficulty = btn.dataset.difficulty;
+          document.querySelectorAll('.diff-btn').forEach((b) => {
+            const active = b.dataset.difficulty === state.difficulty;
+            b.className = `diff-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer ${
+              active
+                ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300'
+                : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+            }`;
+          });
+        });
+      });
+
+      document.querySelectorAll('.count-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.questionCount = Number(btn.dataset.count);
+          document.querySelectorAll('.count-btn').forEach((b) => {
+            const active = Number(b.dataset.count) === state.questionCount;
+            b.className = `count-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer ${
+              active
+                ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300'
+                : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+            }`;
+          });
+        });
+      });
+
+      // ---------- Settings Modal & Startup Condition ----------
+      function openSettings(isStartupPrompt = false) {
+        el.apiKeyInput.value = state.apiKey;
+        el.modelSelect.value = state.model;
+        el.startupNotice.classList.toggle('hidden', !isStartupPrompt);
+        el.cancelSettingsBtn.textContent = isStartupPrompt ? 'Use Later' : 'Cancel';
+        el.settingsModal.classList.remove('hidden');
+        el.apiKeyInput.focus();
+      }
+
+      function closeSettings() {
+        el.settingsModal.classList.add('hidden');
+        el.startupNotice.classList.add('hidden');
+      }
+
+      function checkStartupCondition() {
+        if (!state.apiKey.trim()) {
+          openSettings(true);
+        }
+      }
+
+      el.openSettingsBtn.addEventListener('click', () => openSettings(false));
+      el.closeSettingsBtn.addEventListener('click', closeSettings);
+      el.cancelSettingsBtn.addEventListener('click', closeSettings);
+      el.settingsModal.addEventListener('click', (e) => {
+        if (e.target === el.settingsModal) closeSettings();
+      });
+
+      el.saveSettingsBtn.addEventListener('click', () => {
+        state.apiKey = el.apiKeyInput.value.trim();
+        state.model = el.modelSelect.value;
+        localStorage.setItem(STORAGE_KEYS.API_KEY, state.apiKey);
+        localStorage.setItem(STORAGE_KEYS.MODEL, state.model);
+        updateApiStatusDot();
+        hideError();
+        closeSettings();
+      });
+
+      el.clearKeyBtn.addEventListener('click', () => {
+        state.apiKey = '';
+        el.apiKeyInput.value = '';
+        localStorage.removeItem(STORAGE_KEYS.API_KEY);
+        updateApiStatusDot();
+      });
+
+      el.dismissErrorBtn.addEventListener('click', hideError);
+
+      // ---------- Gemini API Generation ----------
+      async function generateStudyKitWithGemini(sourceText) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.model)}:generateContent`;
+
+        const promptText =
+          state.inputMode === 'notes'
+            ? `Analyze the following study notes and create a complete study kit at the "${state.difficulty}" level.\n\nStudy Notes:\n"""\n${sourceText}\n"""`
+            : `Create a comprehensive academic study kit on the topic "${sourceText}" tailored for the "${state.difficulty}" difficulty level.`;
+
+        const systemInstruction = `You are StudyPulse AI, an expert academic tutor.
+Generate a structured JSON study kit containing:
+1. "title": A crisp, descriptive academic title (max 8 words).
+2. "overview": A clear 1-2 sentence overview of the topic.
+3. "takeaways": Exactly 4 or 5 concise, high-signal bullet points summarizing the core concepts.
+4. "flashcards": Exactly 6 term-and-definition flashcards covering essential terminology. Definitions should be clear and 1-2 sentences.
+5. "quiz": Exactly ${state.questionCount} multiple-choice questions calibrated to "${state.difficulty}" difficulty. Each question must have exactly 4 distinct options, a valid 0-based "correctIndex" (0, 1, 2, or 3), and a concise "explanation" explaining why the correct answer is right.`;
+
+        const requestBody = {
+          systemInstruction: {
+            parts: [{ text: systemInstruction }],
+          },
+          contents: [
+            {
+              parts: [{ text: promptText }],
+            },
+          ],
+          generationConfig: {
+            temperature: 0.4,
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                title: { type: 'STRING' },
+                overview: { type: 'STRING' },
+                takeaways: {
+                  type: 'ARRAY',
+                  items: { type: 'STRING' },
+                },
+                flashcards: {
+                  type: 'ARRAY',
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      term: { type: 'STRING' },
+                      definition: { type: 'STRING' },
+                    },
+                    required: ['term', 'definition'],
+                  },
+                },
+                quiz: {
+                  type: 'ARRAY',
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      question: { type: 'STRING' },
+                      options: {
+                        type: 'ARRAY',
+                        items: { type: 'STRING' },
+                      },
+                      correctIndex: { type: 'INTEGER' },
+                      explanation: { type: 'STRING' },
+                    },
+                    required: ['question', 'options', 'correctIndex', 'explanation'],
+                  },
+                },
+              },
+              required: ['title', 'overview', 'takeaways', 'flashcards', 'quiz'],
+            },
+          },
+        };
+
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': state.apiKey,
+          },
+          body: JSON.stringify(requestBody),
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          const apiMsg = data?.error?.message || `HTTP ${response.status} error from Gemini API.`;
+          throw new Error(apiMsg);
+        }
+
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) {
+          const reason = data?.candidates?.[0]?.finishReason || 'Empty response';
+          throw new Error(`No content returned by Gemini (${reason}). Please try again.`);
+        }
+
+        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+        const parsed = JSON.parse(cleaned);
+
+        if (!Array.isArray(parsed.takeaways) || !Array.isArray(parsed.flashcards) || !Array.isArray(parsed.quiz)) {
+          throw new Error('Malformed study kit structure returned by the AI. Please retry.');
+        }
+
+        parsed.takeaways = parsed.takeaways.slice(0, 5);
+        parsed.flashcards = parsed.flashcards.slice(0, 6);
+        parsed.quiz = parsed.quiz
+          .filter((q) => q && q.question && Array.isArray(q.options) && q.options.length >= 2)
+          .slice(0, state.questionCount)
+          .map((q) => ({
+            question: q.question,
+            options: q.options.slice(0, 4),
+            correctIndex: Math.min(Math.max(Number(q.correctIndex) || 0, 0), 3),
+            explanation: q.explanation || 'Review the key takeaways for this concept.',
+          }));
+
+        if (parsed.flashcards.length === 0 || parsed.quiz.length === 0) {
+          throw new Error('Incomplete flashcards or quiz generated. Please try again.');
+        }
+
+        return parsed;
+      }
+
+      el.generateBtn.addEventListener('click', async () => {
+        hideError();
+
+        const rawInput =
+          state.inputMode === 'notes' ? el.notesTextarea.value.trim() : el.topicInput.value.trim();
+
+        if (!rawInput) {
+          el.inputCard.classList.remove('animate-shake');
+          void el.inputCard.offsetWidth;
+          el.inputCard.classList.add('animate-shake');
+          showError(
+            'Input required',
+            state.inputMode === 'notes'
+              ? 'Please paste your lecture notes or click "Load Sample Notes" to try an example.'
+              : 'Please enter a topic name to generate your study kit.'
+          );
+          return;
+        }
+
+        if (state.inputMode === 'notes' && rawInput.length < 30) {
+          showError('Notes too short', 'Please provide at least a couple of sentences of study notes (or switch to "Enter Topic Name").');
+          return;
+        }
+
+        if (!state.apiKey.trim()) {
+          showError('Gemini API Key needed', 'Please add your Gemini API key in API Settings to generate content.');
+          openSettings(false);
+          return;
+        }
+
+        el.loadingSubtext.textContent = `Generating ${state.difficulty.toLowerCase()} summary, 6 flashcards, and ${state.questionCount} quiz questions using ${state.model}...`;
+        setView('loading');
+
+        try {
+          const kit = await generateStudyKitWithGemini(rawInput);
+          state.studyKit = kit;
+          renderDashboard();
+          setView('dashboard');
+        } catch (err) {
+          console.error('Gemini generation error:', err);
+          setView('input');
+          showError('Generation failed', err.message || 'Unable to reach Gemini API. Check your API key and network connection.');
+        }
+      });
+
+      // ---------- Dashboard Rendering ----------
+      function renderDashboard() {
+        const kit = state.studyKit;
+        el.dashTitle.textContent = kit.title || 'Study Kit';
+        el.dashDifficultyBadge.textContent = state.difficulty;
+        el.dashSourceBadge.textContent = state.inputMode === 'notes' ? 'From Notes' : 'From Topic';
+        el.quizCountBadge.textContent = kit.quiz.length;
+
+        el.summaryOverview.textContent = kit.overview || '';
+        el.takeawaysList.innerHTML = kit.takeaways
+          .map(
+            (point, idx) => `
+            <li class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60">
+              <span class="w-6 h-6 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                ${idx + 1}
+              </span>
+              <span class="text-sm sm:text-[15px] text-slate-800 dark:text-slate-200 leading-relaxed">${escapeHtml(point)}</span>
+            </li>`
+          )
+          .join('');
+
+        state.cards = [...kit.flashcards];
+        state.cardIndex = 0;
+        state.isFlipped = false;
+        renderFlashcard();
+
+        resetQuizState();
+        switchTab('summary');
+      }
+
+      // ---------- Tabs ----------
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        const panels = {
+          summary: document.getElementById('panelSummary'),
+          flashcards: document.getElementById('panelFlashcards'),
+          quiz: document.getElementById('panelQuiz'),
+        };
+
+        Object.entries(panels).forEach(([key, panel]) => {
+          panel.classList.toggle('hidden', key !== tabName);
+        });
+
+        document.querySelectorAll('.dash-tab').forEach((btn) => {
+          const isActive = btn.dataset.tab === tabName;
+          btn.className = `dash-tab flex-1 min-w-[110px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
+            isActive
+              ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+          }`;
+        });
+      }
+
+      document.querySelectorAll('.dash-tab').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.querySelectorAll('.jump-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.jump));
+      });
+
+      el.copySummaryBtn.addEventListener('click', async () => {
+        if (!state.studyKit) return;
+        const text = [
+          state.studyKit.title,
+          state.studyKit.overview,
+          '',
+          ...state.studyKit.takeaways.map((t, i) => `${i + 1}. ${t}`),
+        ].join('\n');
+        try {
+          await navigator.clipboard.writeText(text);
+          el.copySummaryText.textContent = 'Copied!';
+          setTimeout(() => {
+            el.copySummaryText.textContent = 'Copy';
+          }, 1800);
+        } catch {
+          el.copySummaryText.textContent = 'Failed';
+        }
+      });
+
+      // ---------- Flashcards Logic ----------
+      function renderFlashcard() {
+        const total = state.cards.length;
+        const card = state.cards[state.cardIndex];
+        if (!card) return;
+
+        el.flashcardInner.classList.toggle('is-flipped', state.isFlipped);
+        el.flashcardTerm.textContent = card.term;
+        el.flashcardDef.textContent = card.definition;
+        el.flashcardCounter.textContent = `Card ${state.cardIndex + 1} of ${total}`;
+
+        el.prevCardBtn.disabled = state.cardIndex === 0;
+        el.nextCardBtn.disabled = state.cardIndex === total - 1;
+
+        el.flashcardDots.innerHTML = state.cards
+          .map(
+            (_, idx) =>
+              `<button type="button" data-dot="${idx}" aria-label="Go to card ${idx + 1}" class="w-2 h-2 rounded-full transition cursor-pointer ${
+                idx === state.cardIndex
+                  ? 'bg-brand-600 w-5'
+                  : 'bg-slate-300 dark:bg-slate-700 hover:bg-slate-400'
+              }"></button>`
+          )
+          .join('');
+
+        el.flashcardDots.querySelectorAll('button').forEach((dot) => {
+          dot.addEventListener('click', () => {
+            state.cardIndex = Number(dot.dataset.dot);
+            state.isFlipped = false;
+            renderFlashcard();
+          });
+        });
+      }
+
+      function toggleFlip() {
+        state.isFlipped = !state.isFlipped;
+        el.flashcardInner.classList.toggle('is-flipped', state.isFlipped);
+      }
+
+      el.flashcardContainer.addEventListener('click', toggleFlip);
+      el.flipCardBtn.addEventListener('click', toggleFlip);
+
+      el.prevCardBtn.addEventListener('click', () => {
+        if (state.cardIndex > 0) {
+          state.cardIndex -= 1;
+          state.isFlipped = false;
+          renderFlashcard();
+        }
+      });
+
+      el.nextCardBtn.addEventListener('click', () => {
+        if (state.cardIndex < state.cards.length - 1) {
+          state.cardIndex += 1;
+          state.isFlipped = false;
+          renderFlashcard();
+        }
+      });
+
+      el.shuffleCardsBtn.addEventListener('click', () => {
+        for (let i = state.cards.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [state.cards[i], state.cards[j]] = [state.cards[j], state.cards[i]];
+        }
+        state.cardIndex = 0;
+        state.isFlipped = false;
+        renderFlashcard();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (el.dashboardView.classList.contains('hidden') || state.activeTab !== 'flashcards') return;
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+
+        if (e.code === 'Space') {
+          e.preventDefault();
+          toggleFlip();
+        } else if (e.code === 'ArrowRight') {
+          e.preventDefault();
+          el.nextCardBtn.click();
+        } else if (e.code === 'ArrowLeft') {
+          e.preventDefault();
+          el.prevCardBtn.click();
+        }
+      });
+
+      // ---------- Interactive Quiz Logic ----------
+      function resetQuizState() {
+        state.quizIndex = 0;
+        state.quizScore = 0;
+        state.quizAnsweredCount = 0;
+        state.quizSelections = [];
+        el.quizSummaryCard.classList.add('hidden');
+        el.quizActiveCard.classList.remove('hidden');
+        renderQuizQuestion();
+      }
+
+      function renderQuizQuestion() {
+        const quiz = state.studyKit.quiz;
+        const total = quiz.length;
+        const current = quiz[state.quizIndex];
+
+        el.quizProgressLabel.textContent = `Question ${state.quizIndex + 1} of ${total}`;
+        el.quizScoreBadge.textContent = `Score: ${state.quizScore} / ${state.quizAnsweredCount}`;
+        el.quizProgressBar.style.width = `${((state.quizIndex + 1) / total) * 100}%`;
+        el.quizQuestionText.textContent = current.question;
+
+        el.quizFeedback.classList.add('hidden');
+        el.quizNextBtn.classList.add('hidden');
+        el.quizNextBtn.classList.remove('inline-flex');
+
+        const letters = ['A', 'B', 'C', 'D'];
+        el.quizOptions.innerHTML = current.options
+          .map(
+            (opt, idx) => `
+            <button
+              type="button"
+              data-option="${idx}"
+              class="quiz-opt w-full text-left flex items-center gap-3.5 p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 hover:border-brand-400 hover:bg-brand-50/40 dark:hover:bg-brand-950/30 transition cursor-pointer"
+            >
+              <span class="opt-letter w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center justify-center text-slate-600 dark:text-slate-300 shrink-0">
+                ${letters[idx]}
+              </span>
+              <span class="text-sm sm:text-[15px] font-medium text-slate-800 dark:text-slate-100 flex-1">${escapeHtml(opt)}</span>
+              <span class="opt-icon shrink-0"></span>
+            </button>`
+          )
+          .join('');
+
+        el.quizOptions.querySelectorAll('.quiz-opt').forEach((btn) => {
+          btn.addEventListener('click', () => handleAnswerSelection(Number(btn.dataset.option)));
+        });
+      }
+
+      function handleAnswerSelection(selectedIndex) {
+        if (state.quizSelections[state.quizIndex]) return;
+
+        const quiz = state.studyKit.quiz;
+        const current = quiz[state.quizIndex];
+        const isCorrect = selectedIndex === current.correctIndex;
+
+        state.quizAnsweredCount += 1;
+        if (isCorrect) state.quizScore += 1;
+        state.quizSelections[state.quizIndex] = { selectedIndex, isCorrect };
+
+        el.quizScoreBadge.textContent = `Score: ${state.quizScore} / ${state.quizAnsweredCount}`;
+
+        const checkSvg = `<svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+        const xSvg = `<svg class="w-5 h-5 text-rose-600 dark:text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
+
+        el.quizOptions.querySelectorAll('.quiz-opt').forEach((btn) => {
+          const idx = Number(btn.dataset.option);
+          btn.disabled = true;
+          btn.classList.remove('cursor-pointer', 'hover:border-brand-400', 'hover:bg-brand-50/40', 'dark:hover:bg-brand-950/30');
+          btn.classList.add('cursor-default');
+
+          const iconSpan = btn.querySelector('.opt-icon');
+          const letterSpan = btn.querySelector('.opt-letter');
+
+          if (idx === current.correctIndex) {
+            btn.className = 'quiz-opt w-full text-left flex items-center gap-3.5 p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 transition';
+            letterSpan.className = 'opt-letter w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0';
+            iconSpan.innerHTML = checkSvg;
+          } else if (idx === selectedIndex && !isCorrect) {
+            btn.className = 'quiz-opt w-full text-left flex items-center gap-3.5 p-4 rounded-xl border-2 border-rose-500 bg-rose-50 dark:bg-rose-950/50 transition';
+            letterSpan.className = 'opt-letter w-7 h-7 rounded-lg bg-rose-600 text-white text-xs font-bold flex items-center justify-center shrink-0';
+            iconSpan.innerHTML = xSvg;
+          } else {
+            btn.classList.add('opacity-60');
+          }
+        });
+
+        el.quizFeedback.classList.remove('hidden');
+        if (isCorrect) {
+          el.quizFeedback.className = 'mt-5 rounded-xl p-4 border border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 text-sm animate-fade-in';
+          el.quizFeedbackStatus.textContent = 'Correct!';
+        } else {
+          el.quizFeedback.className = 'mt-5 rounded-xl p-4 border border-rose-200 dark:border-rose-800 bg-rose-50/80 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 text-sm animate-fade-in';
+          el.quizFeedbackStatus.textContent = 'Incorrect';
+        }
+        el.quizFeedbackExplanation.textContent = current.explanation;
+
+        el.quizNextBtnLabel.textContent = state.quizIndex === quiz.length - 1 ? 'See Final Score' : 'Next Question';
+        el.quizNextBtn.classList.remove('hidden');
+        el.quizNextBtn.classList.add('inline-flex');
+      }
+
+      el.quizNextBtn.addEventListener('click', () => {
+        const quiz = state.studyKit.quiz;
+        if (state.quizIndex < quiz.length - 1) {
+          state.quizIndex += 1;
+          renderQuizQuestion();
+        } else {
+          renderQuizSummary();
+        }
+      });
+
+      function renderQuizSummary() {
+        const quiz = state.studyKit.quiz;
+        const total = quiz.length;
+        const percent = Math.round((state.quizScore / total) * 100);
+
+        el.quizActiveCard.classList.add('hidden');
+        el.quizSummaryCard.classList.remove('hidden');
+
+        el.quizPercentText.textContent = `${percent}%`;
+        el.quizSummarySubtext.textContent = `You answered ${state.quizScore} out of ${total} questions correctly.`;
+
+        if (percent >= 80) {
+          el.quizSummaryHeadline.textContent = 'Excellent Mastery!';
+          el.quizResultCircle.className = 'w-24 h-24 mx-auto rounded-full flex flex-col items-center justify-center border-4 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 mb-4';
+          el.quizPercentText.className = 'text-2xl font-extrabold text-emerald-600 dark:text-emerald-400';
+        } else if (percent >= 50) {
+          el.quizSummaryHeadline.textContent = 'Good Progress!';
+          el.quizResultCircle.className = 'w-24 h-24 mx-auto rounded-full flex flex-col items-center justify-center border-4 border-brand-500 bg-brand-50 dark:bg-brand-950/40 mb-4';
+          el.quizPercentText.className = 'text-2xl font-extrabold text-brand-600 dark:text-brand-400';
+        } else {
+          el.quizSummaryHeadline.textContent = 'Keep Practicing!';
+          el.quizResultCircle.className = 'w-24 h-24 mx-auto rounded-full flex flex-col items-center justify-center border-4 border-amber-500 bg-amber-50 dark:bg-amber-950/40 mb-4';
+          el.quizPercentText.className = 'text-2xl font-extrabold text-amber-600 dark:text-amber-400';
+        }
+
+        el.quizReviewList.innerHTML = quiz
+          .map((q, idx) => {
+            const sel = state.quizSelections[idx];
+            const isCorrect = sel?.isCorrect;
+            return `
+            <div class="p-4 rounded-xl border ${
+              isCorrect
+                ? 'border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/40 dark:bg-emerald-950/20'
+                : 'border-rose-200 dark:border-rose-900/60 bg-rose-50/40 dark:bg-rose-950/20'
+            }">
+              <div class="flex items-start justify-between gap-2">
+                <p class="text-sm font-semibold text-slate-900 dark:text-white">${idx + 1}. ${escapeHtml(q.question)}</p>
+                <span class="shrink-0 text-xs font-bold px-2 py-0.5 rounded-md ${
+                  isCorrect
+                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300'
+                    : 'bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300'
+                }">${isCorrect ? 'Correct' : 'Missed'}</span>
+              </div>
+              <p class="mt-1.5 text-xs text-slate-600 dark:text-slate-300">
+                <span class="font-semibold">Answer:</span> ${escapeHtml(q.options[q.correctIndex])}
+              </p>
+              <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">${escapeHtml(q.explanation)}</p>
+            </div>`;
+          })
+          .join('');
+      }
+
+      el.retryQuizBtn.addEventListener('click', resetQuizState);
+
+      // ---------- Reset / New Topic ----------
+      el.navResetBtn.addEventListener('click', () => {
+        hideError();
+        state.studyKit = null;
+        setView('input');
+      });
+
+      // ---------- Initialize ----------
+      initTheme();
+      updateApiStatusDot();
+      updateWordCount();
+      checkStartupCondition();
+    })();
+  </script>
+</body>
+</html>
+Hiển thị ai_studio_code (1).html.
